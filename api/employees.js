@@ -1,0 +1,49 @@
+import express from "express";
+import employees from "../db/employees.js";
+
+const router = express.Router();
+
+// Employees routes
+router.get("/", (req, res) => {
+  res.send(employees);
+});
+
+// Random employee
+router.get("/random", (req, res) => {
+  if (employees.length === 0) {
+    return res.status(404).send("No employees available");
+  }
+
+  const randomIndex = Math.floor(Math.random() * employees.length);
+  res.send(employees[randomIndex]);
+});
+
+router.get("/:id", (req, res) => {
+  const { id } = req.params;
+  const employee = employees.find((e) => e.id === +id);
+
+  if (!employee) {
+    return res.status(404).send("Employee not found");
+  }
+
+  res.send(employee);
+});
+
+// POST
+router.post("/", (req, res) => {
+  const { name } = req.body;
+
+  if (!name || typeof name !== "string") {
+    return res.status(400).send("Name is required.");
+  }
+
+  const newEmployee = {
+    id: employees.length + 1,
+    name,
+  };
+
+  employees.push(newEmployee);
+  res.status(201).send(newEmployee);
+});
+
+export default router;
